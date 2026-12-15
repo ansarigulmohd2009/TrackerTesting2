@@ -234,3 +234,9 @@ table.t th { white-space: pre-line; }
 
 /* Needs-attention count in the sidebar */
 .nav a .badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; }
+
+/* Version switch button */
+.ui-switch { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; color: var(--ink); }
+.ui-switch:hover { background: var(--surface-2); }
+.login-switch { position: fixed; right: 16px; top: 14px; z-index: 5; }
+.ui-seg button { padding: 4px 10px; font-size: 12.5px; }

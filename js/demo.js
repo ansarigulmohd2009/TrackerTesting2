@@ -1,5 +1,5 @@
 // Demo backend: same contract as Code.gs, stored in this browser's localStorage.
-// Demo logins:  admin / admin123 · editor / editor123 · viewer / viewer123
+// Demo logins:  admin / admin123 - editor / editor123 - viewer / viewer123
 import { SEED } from './seed.js';
 import { summarize, dealRow, diffDeals, digestData, digestHtml } from './insights.js';
 
@@ -216,7 +216,7 @@ export async function handle(req) {
       const d = need('admin'); if (d) return d;
       const prev = db.snapshots.filter(x => x.date < today).slice(-1)[0];
       const dd = digestData(db.opps, db.weekly, db.settings, db.snapshots, prev ? db.snapDeals[prev.date] : [], db.history, db.lists.stage.map(x => x[0]), today);
-      return ok({ subject: `Wi-Fi pipeline · ${dd.cur.open} open · ${dd.attention.length} need attention · ${today}`, html: digestHtml(dd) });
+      return ok({ subject: `Wi-Fi pipeline - ${dd.cur.open} open - ${dd.attention.length} need attention - ${today}`, html: digestHtml(dd) });
     }
     case 'sendDigest': { const d = need('admin'); if (d) return d; return fail('Demo mode cannot send email. Connect your Google Sheet (API_URL) to send the digest.'); }
     case 'audit': { const d = need('admin'); if (d) return d; return ok(db.audit.slice(-300).reverse()); }

@@ -33,22 +33,22 @@ export const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;     
 export const monthStart = (y, m) => new Date(y, m, 1);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const monthLabel = key => { const [y, m] = key.split('-').map(Number); return `${MON[m - 1]}-${String(y).slice(2)}`; };
-export function fmtDate(s) { const d = parseISO(s); return d ? `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}` : '—'; }
-export function fmtDateTime(s) { if (!s) return '—'; const d = new Date(s); return isNaN(d) ? s : `${fmtDate(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+export function fmtDate(s) { const d = parseISO(s); return d ? `${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}` : '-'; }
+export function fmtDateTime(s) { if (!s) return '-'; const d = new Date(s); return isNaN(d) ? s : `${fmtDate(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 export const addMonths = (key, n) => { const [y, m] = key.split('-').map(Number); return monthKey(new Date(y, m - 1 + n, 1)); };
 
 /* ---------- numbers (₹, Indian grouping) ---------- */
-export const nInt = v => (v === '' || v == null || isNaN(v)) ? '—' : Math.round(v).toLocaleString('en-IN');
-export const nDec = (v, d = 2) => (v === '' || v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const pct = (v, d = 0) => (v === '' || v == null || isNaN(v)) ? '—' : (v * 100).toFixed(d) + '%';
-export const rupee = v => (v === '' || v == null || isNaN(v)) ? '—' : '₹ ' + nInt(v);
+export const nInt = v => (v === '' || v == null || isNaN(v)) ? '-' : Math.round(v).toLocaleString('en-IN');
+export const nDec = (v, d = 2) => (v === '' || v == null || isNaN(v)) ? '-' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const pct = (v, d = 0) => (v === '' || v == null || isNaN(v)) ? '-' : (v * 100).toFixed(d) + '%';
+export const rupee = v => (v === '' || v == null || isNaN(v)) ? '-' : '₹ ' + nInt(v);
 
 export function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 export const uniq = a => [...new Set(a)];
 export const sum = (a, f = x => x) => a.reduce((s, x) => s + (Number(f(x)) || 0), 0);
 export function downloadCSV(name, headers, rows) {
   const q = v => { v = v ?? ''; v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  const csv = '﻿' + [headers.map(q).join(','), ...rows.map(r => r.map(q).join(','))].join('\r\n');
+  const csv = '' + [headers.map(q).join(','), ...rows.map(r => r.map(q).join(','))].join('\r\n');
   const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: name });
   document.body.append(a); a.click(); a.remove();
 }

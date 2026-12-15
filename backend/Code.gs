@@ -1,15 +1,15 @@
 /**
- * Managed Wi-Fi Opportunity Tracker — Google Apps Script backend
+ * Managed Wi-Fi Opportunity Tracker - Google Apps Script backend
  * ----------------------------------------------------------------
  * Bind this script to the Google Sheet that will hold your data
- * (Extensions ▸ Apps Script), run setup() once, then Deploy ▸ Web app
- * (Execute as: Me · Who has access: Anyone). See SETUP.md.
+ * (Extensions > Apps Script), run setup() once, then Deploy > Web app
+ * (Execute as: Me - Who has access: Anyone). See SETUP.md.
  *
  * Security model
  *  - The web-app URL is public, but EVERY action except `login` needs a
  *    session token that is only issued after a valid username + password.
  *  - Passwords are never stored in plain text: salted, iterated SHA-256.
- *  - Roles: admin (everything) · editor (add/edit/delete data) · viewer (read only).
+ *  - Roles: admin (everything) - editor (add/edit/delete data) - viewer (read only).
  *  - 5 wrong passwords lock that username for 15 minutes.
  */
 
@@ -381,7 +381,7 @@ var DEFAULT_SETTINGS = { fyStartMonth: 4, ragGreen: 14, ragAmber: 30, inrLakh: 1
   staleWeeks: 2, highValueL: 50, digestEnabled: false, digestEmails: '', appUrl: '' };
 
 /* =========================================================================
- * ONE-TIME SETUP  (run from the editor: select setup ▸ Run)
+ * ONE-TIME SETUP  (run from the editor: select setup > Run)
  * ========================================================================= */
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -408,14 +408,14 @@ function setup() {
   if (first && ss.getSheets().length > 1 && first.getLastRow() === 0) ss.deleteSheet(first);
   ensureInfra_();
   SpreadsheetApp.flush();
-  Logger.log('Setup complete. First login → username: admin  password: ChangeMe@123 (you must change it).');
+  Logger.log('Setup complete. First login to username: admin  password: ChangeMe@123 (you must change it).');
 }
 
 /** Adds a menu to the Sheet for resetting a password if you ever get locked out. */
 function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu('Wi-Fi Tracker')
-      .addItem('Reset a user password…', 'resetPasswordPrompt')
+      .addItem('Reset a user password...', 'resetPasswordPrompt')
       .addToUi();
   } catch (e) { /* not in a UI context */ }
 }
@@ -742,7 +742,7 @@ function saveWeekly_(sess, rec, syncStage) {
     o.stageEnteredDate = todayStr_();
     logHistory_(sess, [{ date: todayStr_(), oppId: o.id, field: 'stage', from: oldStage, to: rec.curStage }]);
     sheet_(SHEETS.OPP).getRange(opp.rowNum, 1, 1, OPP_COLS.length).setValues([toRow_(OPP_COLS, o)]);
-    audit_(sess, 'update', 'Opportunity', o.id, 'Stage → ' + rec.curStage + ' (via weekly)');
+    audit_(sess, 'update', 'Opportunity', o.id, 'Stage to ' + rec.curStage + ' (via weekly)');
     result.opp = typed_(o, OPP_NUM);
   }
   return result;
@@ -764,7 +764,7 @@ function stageProb_(stage) {
 }
 
 /* =========================================================================
- * LISTS · SETTINGS · TARGETS
+ * LISTS - SETTINGS - TARGETS
  * ========================================================================= */
 function listsFromSeed_() {
   var out = {};
@@ -773,8 +773,8 @@ function listsFromSeed_() {
 }
 
 // Long format on the sheet: list | value | extra1 | extra2
-//  pam   → value=PAM, extra1=Zonal head, extra2=Category
-//  stage → value=Stage, extra1=Default probability
+//  pam   to value=PAM, extra1=Zonal head, extra2=Category
+//  stage to value=Stage, extra1=Default probability
 function writeLists_(lists) {
   var rows = [['list', 'value', 'extra1', 'extra2']];
   Object.keys(lists || {}).forEach(function (k) {
@@ -884,7 +884,7 @@ function findUser_(username) {
 }
 
 /* =========================================================================
- * INSIGHTS · TRACKING · SNAPSHOTS · MONDAY DIGEST
+ * INSIGHTS - TRACKING - SNAPSHOTS - MONDAY DIGEST
  * (Needs-attention rules and snapshot diff here MUST match js/insights.js)
  * ========================================================================= */
 function todayStr_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
@@ -1094,33 +1094,33 @@ function digestHtml_(d) {
   }
   function h2(t) { return '<h2 style="font-size:15px;margin:18px 0 2px;color:#0f2742">' + t + '</h2>'; }
   var c = d.cur, p = d.prev, html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1c2b3a;max-width:720px">';
-  html += '<h1 style="font-size:19px;margin:0 0 4px;color:#0f2742">Managed Wi-Fi pipeline · week of ' + esc_(d.today) + '</h1>';
-  html += '<p style="margin:0 0 10px;color:#6b7a8c;font-size:13px">' + c.open + ' open deals · funnel ' + lakh_(c.funnelTcv, L) + ' · weighted ' + lakh_(c.weighted, L) +
-    ' · won ' + c.won + ' · win rate ' + Math.round(c.winRate * 100) + '%</p>';
+  html += '<h1 style="font-size:19px;margin:0 0 4px;color:#0f2742">Managed Wi-Fi pipeline - week of ' + esc_(d.today) + '</h1>';
+  html += '<p style="margin:0 0 10px;color:#6b7a8c;font-size:13px">' + c.open + ' open deals - funnel ' + lakh_(c.funnelTcv, L) + ' - weighted ' + lakh_(c.weighted, L) +
+    ' - won ' + c.won + ' - win rate ' + Math.round(c.winRate * 100) + '%</p>';
   html += h2('Last week\'s movement' + (p ? ' (since ' + esc_(p.date) + ')' : ''));
   if (!d.moves) html += '<p style="color:#6b7a8c;margin:4px 0 14px">No earlier snapshot yet. Movement will appear from next week.</p>';
   else {
-    html += '<p style="margin:4px 0 8px;font-size:13px">New ' + d.moves['new'].length + ' · Moved forward ' + d.moves.forward.length + ' · Moved back ' + d.moves.back.length + ' · Won ' + d.moves.won.length + ' · Lost ' + d.moves.lost.length + '</p>';
+    html += '<p style="margin:4px 0 8px;font-size:13px">New ' + d.moves['new'].length + ' - Moved forward ' + d.moves.forward.length + ' - Moved back ' + d.moves.back.length + ' - Won ' + d.moves.won.length + ' - Lost ' + d.moves.lost.length + '</p>';
     var mv = [];
     [['New', 'new'], ['Forward', 'forward'], ['Back', 'back'], ['Won', 'won'], ['Lost', 'lost']].forEach(function (k) {
-      d.moves[k[1]].slice(0, 6).forEach(function (m) { mv.push([k[0], m.account, m.prevStage ? m.prevStage + ' → ' + m.stage : m.stage, lakh_(m.tcv, L)]); });
+      d.moves[k[1]].slice(0, 6).forEach(function (m) { mv.push([k[0], m.account, m.prevStage ? m.prevStage + ' to ' + m.stage : m.stage, lakh_(m.tcv, L)]); });
     });
     html += table(['Move', 'Account', 'Stage', 'TCV'], mv);
   }
   html += h2('Top deals by weighted value');
   html += table(['Account', 'PAM', 'Stage', 'TCV', 'Weighted', 'Expected PO'], d.top.map(function (t) { return [t.account, t.pam, t.stage, lakh_(t.tcv, L), lakh_(t.weighted, L), t.poDate || '–']; }));
   html += h2('Needs attention (' + d.attention.length + ')');
-  html += table(['Account', 'PAM', 'Why'], d.attention.slice(0, 10).map(function (a) { return [a.account, a.pam, a.flags.map(function (f) { return f.detail; }).join(' · ')]; }));
+  html += table(['Account', 'PAM', 'Why'], d.attention.slice(0, 10).map(function (a) { return [a.account, a.pam, a.flags.map(function (f) { return f.detail; }).join(' - ')]; }));
   html += h2('Stalled deals (30+ days in the same stage)');
   html += table(['Account', 'PAM', 'Stage', 'Days'], d.stalled.slice(0, 10).map(function (s) { return [s.account, s.pam, s.stage, s.days]; }));
   if (d.appUrl) html += '<p style="margin:18px 0 0"><a href="' + esc_(d.appUrl) + '" style="color:#1d5fe0">Open the tracker</a></p>';
   return html + '</div>';
 }
-function digestSubject_(d) { return 'Wi-Fi pipeline · ' + d.cur.open + ' open · ' + d.attention.length + ' need attention · ' + d.today; }
+function digestSubject_(d) { return 'Wi-Fi pipeline - ' + d.cur.open + ' open - ' + d.attention.length + ' need attention - ' + d.today; }
 function sendDigest_(sess, force) {
   var s = readSettings_();
   var to = String(s.digestEmails || '').split(/[,;\s]+/).filter(function (x) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
-  if (!to.length) throw fail_('Add at least one valid recipient email in Settings ▸ Digest & snapshots.');
+  if (!to.length) throw fail_('Add at least one valid recipient email in Settings > Digest & snapshots.');
   var d = digestData_();
   MailApp.sendEmail({ to: to.join(','), subject: digestSubject_(d), htmlBody: digestHtml_(d), body: 'Open this email in an HTML-capable mail app.' });
   audit_(sess, 'email', 'Digest', '', 'Sent to ' + to.length + ' recipient(s)');

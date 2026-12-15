@@ -13,7 +13,7 @@ const NUM = ['sites', 'apCount', 'sw8', 'sw24', 'duration', 'mrc', 'otc', 'proba
 
 export function parseCSV(text) {
   const rows = []; let row = [], cur = '', q = false;
-  text = text.replace(/^﻿/, '');
+  text = text.replace(/^/, '');
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
@@ -53,7 +53,7 @@ export function openImport(onDone) {
   let parsed = null;
   const info = h('div', { style: 'margin-top:12px;font-size:13px' });
   const go = h('button', { class: 'btn primary', disabled: true, onclick: async () => {
-    go.disabled = true; go.textContent = 'Importing…';
+    go.disabled = true; go.textContent = 'Importing...';
     try {
       for (let i = 0; i < parsed.records.length; i += 200) { const res = await api.call('importOpps', { records: parsed.records.slice(i, i + 200) }); state.opps.push(...res.records); state.weekly.push(...(res.weekly || [])); }
       rebuild(); toast(`Imported ${parsed.records.length} opportunities (each also added to Weekly progress)`); dlg.close(); onDone && onDone();

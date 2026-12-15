@@ -15,19 +15,32 @@ const P = {
   alert: 'M12 3l10 18H2zM12 10v5M12 18h.01', pulse: 'M3 12h4l3-8 4 16 3-8h4', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
   key: 'M14 10a4 4 0 11-4-4 4 4 0 014 4zM12.5 12.5L21 21M17 17l2-2', out: 'M9 4H4v16h5M16 8l4 4-4 4M20 12H9', refresh: 'M20 11a8 8 0 00-14-4M4 5v4h4M4 13a8 8 0 0014 4M20 19v-4h-4',
 };
-export function icon(name) {
+function svgIcon(name) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8');
   s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', P[name] || P.grid); s.append(p);
   return s;
 }
-export const logoMark = (size = 30) => {
+const svgLogo = (size = 30) => {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 32 32'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = '<rect width="32" height="32" rx="8" fill="#257de0"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 14a13 13 0 0118 0"/><path d="M10.5 18a8 8 0 0111 0"/></g><circle cx="16" cy="23" r="2.1" fill="#fff"/>';
   return s;
 };
+
+
+/* ---------- two looks: 'modern' (icons, soft cards) and 'plain' (flat, text only) ---------- */
+export const UIS = [['plain', 'Plain'], ['modern', 'Modern'], ['dusk', 'Dark']];
+export const getUI = () => { const v = document.documentElement.getAttribute('data-ui'); return v === 'modern' || v === 'dusk' ? v : 'plain'; };
+export function setUI(v) {
+  document.documentElement.setAttribute('data-ui', v);
+  try { localStorage.setItem('wifi_ui', v); } catch (e) { /* ignore */ }
+}
+export const icon = name => getUI() !== 'plain' ? svgIcon(name) : document.createTextNode('');
+export const logoMark = size => getUI() !== 'plain' ? svgLogo(size) : document.createTextNode('');
+/** Icon in the modern look, text label in the plain look (used by icon-only buttons). */
+export const ico = (name, label) => getUI() !== 'plain' ? svgIcon(name) : document.createTextNode(label);
 
 /* ---------- toasts ---------- */
 export function toast(msg, kind = '') {
@@ -41,7 +54,7 @@ export function openDialog({ title, content, footer, narrow = false, onClose }) 
   const dlg = h('dialog');
   const close = () => { dlg.close(); };
   const sheet = h('div', { class: 'sheet' + (narrow ? ' narrow' : '') },
-    h('header', null, h('h3', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, icon('x'))),
+    h('header', null, h('h3', null, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, ico('x', 'Close'))),
     h('div', { class: 'content' }, content),
     footer ? h('footer', null, footer) : null);
   dlg.append(sheet);
@@ -105,8 +118,8 @@ export function kpiStrip(items) {
 }
 export function signal(rag) {
   const c = String(rag || '').toLowerCase();
-  if (!c) return '—';
-  return h('span', { class: 'sig ' + c, title: rag === 'Closed' ? 'Closed' : rag + ' — based on days since funnel generated' }, h('span', { class: 'bars' }, h('i'), h('i'), h('i')), rag);
+  if (!c) return '-';
+  return h('span', { class: 'sig ' + c, title: rag === 'Closed' ? 'Closed' : rag + ' - based on days since funnel generated' }, h('span', { class: 'bars' }, h('i'), h('i'), h('i')), rag);
 }
 export const statusChip = s => h('span', { class: 'chip ' + String(s).toLowerCase() }, s);
 export const empty = (title, msg) => h('div', { class: 'empty' }, h('h4', null, title), h('div', null, msg));
@@ -160,7 +173,7 @@ export function buildForm({ sections, values, listOptions, oppOptions, onChange,
     else if (f.type === 'textarea') ctl = h('textarea', { ...common, rows: 2 }, v ?? '');
     else if (f.type === 'select' || f.type === 'yn' || f.type === 'opp') {
       const opts = f.type === 'yn' ? ['Y', 'N'] : f.type === 'opp' ? oppOptions : listOptions(f.list);
-      ctl = h('select', common, h('option', { value: '' }, '— select —'),
+      ctl = h('select', common, h('option', { value: '' }, '- select -'),
         opts.map(o => typeof o === 'object' ? h('option', { value: o.value }, o.label) : h('option', { value: o }, o)));
       const known = opts.some(o => (typeof o === 'object' ? o.value : o) === v);
       if (v && !known) ctl.append(h('option', { value: v }, v));      // keep legacy values
@@ -174,7 +187,7 @@ export function buildForm({ sections, values, listOptions, oppOptions, onChange,
     ctl.addEventListener('change', () => onChange && onChange(f.k, read()));
     const em = h('span', { class: 'errmsg', 'aria-live': 'polite' }); errs[f.k] = em;
     return h('label', { class: 'fld' + (f.span ? ' span' + f.span : ''), for: 'f_' + f.k },
-      h('span', null, f.label, f.req ? h('span', { class: 'req' }, ' *') : null, f.hint ? h('span', { class: 'hint' }, ' · ' + f.hint) : null), ctl, em);
+      h('span', null, f.label, f.req ? h('span', { class: 'req' }, ' *') : null, f.hint ? h('span', { class: 'hint' }, ' - ' + f.hint) : null), ctl, em);
   };
   const flat = sections.flatMap(s => s.fields || s);
   sections.forEach(s => {
@@ -215,7 +228,7 @@ export function editorShell({ title, subtitle, backHash, backLabel, body, action
   const markDirty = () => { guard.dirty = true; };
   body.addEventListener('input', markDirty); body.addEventListener('change', markDirty);
   return { goBack, el: h('div', { class: 'editor' },
-    h('div', { class: 'editor-head' }, h('button', { class: 'btn', onclick: goBack }, '← ' + backLabel), h('div', null, h('h2', null, title), subtitle ? h('div', { class: 'sub' }, subtitle) : null)),
+    h('div', { class: 'editor-head' }, h('button', { class: 'btn', onclick: goBack }, 'Back to ' + backLabel), h('div', null, h('h2', null, title), subtitle ? h('div', { class: 'sub' }, subtitle) : null)),
     h('div', { class: 'panel' }, h('div', { class: 'body' }, body)),
     h('div', { class: 'editor-actions' }, actions(goBack))) };
 }

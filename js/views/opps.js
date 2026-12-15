@@ -2,7 +2,7 @@
 import { h, nInt, nDec, pct, fmtDate, fmtDateTime, downloadCSV, debounce, uniq } from '../util.js';
 import { state, rebuild, OPP_SECTIONS, listOptions, stageProb, deriveOpp, pamInfo } from '../model.js';
 import { toLakh } from '../analytics.js';
-import { panel, dataTable, openDialog, confirmDialog, buildForm, signal, statusChip, icon, toast, empty, editorShell, guard } from '../ui.js';
+import { panel, dataTable, openDialog, confirmDialog, buildForm, signal, statusChip, icon, ico, toast, empty, editorShell, guard } from '../ui.js';
 import * as api from '../api.js';
 import { openImport } from './importer.js';
 import { stageSince, daysBetweenISO } from '../insights.js';
@@ -22,13 +22,13 @@ export function oppsView() {
         { key: 'id', label: 'Opp ID' }, { key: 'account', label: 'Account' }, { key: 'name', label: 'Opportunity', cls: 'wrap' }, { key: 'pam', label: 'PAM' }, { key: 'circle', label: 'Circle' },
         { key: 'stage', label: 'Stage' }, { key: 'prob', label: 'Prob.', num: true, render: r => pct(r.prob) },
         { key: 'mrc', label: 'MRC (₹)', num: true, render: r => nInt(r.mrc) }, { key: 'tcv', label: 'TCV (₹ L)', num: true, render: r => nDec(toLakh(r.tcv), 2) },
-        { key: 'funnelDate', label: 'Funnel date', render: r => fmtDate(r.funnelDate) }, { key: 'age', label: 'Age (d)', num: true, render: r => r.status === 'Open' ? r.age : '—' },
+        { key: 'funnelDate', label: 'Funnel date', render: r => fmtDate(r.funnelDate) }, { key: 'age', label: 'Age (d)', num: true, render: r => r.status === 'Open' ? r.age : '-' },
         { key: 'rag', label: 'RAG', render: r => signal(r.rag) }, { key: 'status', label: 'Status', render: r => statusChip(r.status) },
         { key: 'act', label: '', sortable: false, export: false, cls: 'act', render: r => h('span', null,
-          h('button', { class: 'icon-btn', title: canEdit() ? 'Edit' : 'View', 'aria-label': (canEdit() ? 'Edit ' : 'View ') + r.id, onclick: () => openOpp(r.id) }, icon(canEdit() ? 'edit' : 'eye')),
-          canEdit() ? h('button', { class: 'icon-btn', title: 'Delete', 'aria-label': 'Delete ' + r.id, onclick: () => removeOpp(r, render) }, icon('trash')) : null) }] });
+          h('button', { class: 'icon-btn', title: canEdit() ? 'Edit' : 'View', 'aria-label': (canEdit() ? 'Edit ' : 'View ') + r.id, onclick: () => openOpp(r.id) }, ico(canEdit() ? 'edit' : 'eye', canEdit() ? 'Edit' : 'View')),
+          canEdit() ? h('button', { class: 'icon-btn', title: 'Delete', 'aria-label': 'Delete ' + r.id, onclick: () => removeOpp(r, render) }, ico('trash', 'Delete')) : null) }] });
     const opts = (key, arr) => h('select', { onchange: e => { f[key] = e.target.value; render(); } }, h('option', { value: 'All' }, 'All'), arr.map(o => h('option', { value: o, selected: f[key] === o }, o)));
-    const search = h('input', { type: 'search', placeholder: 'Search account, name, ID…', value: f.q, 'aria-label': 'Search opportunities' });
+    const search = h('input', { type: 'search', placeholder: 'Search account, name, ID...', value: f.q, 'aria-label': 'Search opportunities' });
     search.addEventListener('input', debounce(() => { f.q = search.value; const pos = search.selectionStart; render(); const s = root.querySelector('input[type=search]'); s.focus(); s.setSelectionRange(pos, pos); }, 250));
     root.replaceChildren(
       h('div', { class: 'toolbar' },
@@ -47,7 +47,7 @@ export function oppsView() {
 
 async function removeOpp(r, render) {
   const nW = state.weekly.filter(w => w.oppId === r.id).length;
-  if (!await confirmDialog({ title: 'Delete opportunity?', message: `${r.id} · ${r.account} will be removed${nW ? `, along with its ${nW} weekly update${nW > 1 ? 's' : ''}` : ''}. This cannot be undone.` })) return;
+  if (!await confirmDialog({ title: 'Delete opportunity?', message: `${r.id} - ${r.account} will be removed${nW ? `, along with its ${nW} weekly update${nW > 1 ? 's' : ''}` : ''}. This cannot be undone.` })) return;
   try {
     await api.call('deleteOpp', { id: r.id });
     state.opps = state.opps.filter(o => o.id !== r.id); state.weekly = state.weekly.filter(w => w.oppId !== r.id); rebuild();
@@ -60,14 +60,14 @@ export const openOpp = id => { location.hash = '#/opps/' + (id || 'new'); };
 export function oppEditor(id) {
   const isNew = id === 'new' || !id;
   const existing = isNew ? null : state.opps.find(o => o.id === id);
-  if (!isNew && !existing) return h('div', null, empty('Opportunity not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/opps' }, '← Back to opportunities')));
+  if (!isNew && !existing) return h('div', null, empty('Opportunity not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/opps' }, 'Back Back to opportunities')));
   const ro = !canEdit();
   const today = new Date().toISOString().slice(0, 10);
   const values = existing ? { ...existing } : { stage: state.lists.stage?.[0]?.[0] || '', probability: stageProb(state.lists.stage?.[0]?.[0]) ?? 0.05, funnelDate: today, existing: 'N', newLogo: 'N', managed: 'Y', internet: 'N' };
   let form; let probTouched = !!existing;
   const refreshComputed = () => {
     const v = form.read(), d = deriveOpp({ ...v, id: existing?.id });
-    form.setComputed('zonalHead', d.zonalHead || '—'); form.setComputed('switchCount', d.switchCount);
+    form.setComputed('zonalHead', d.zonalHead || '-'); form.setComputed('switchCount', d.switchCount);
     form.setComputed('arc', '₹ ' + nInt(d.arc)); form.setComputed('tcv', '₹ ' + nInt(d.tcv) + ` (${nDec(toLakh(d.tcv), 2)} L)`);
   };
   form = buildForm({ sections: OPP_SECTIONS, values, listOptions, readOnly: ro, onChange: (k, v) => {
@@ -80,20 +80,20 @@ export function oppEditor(id) {
   const track = existing ? (() => {
     const since = stageSince(existing, state.history), days = since ? daysBetweenISO(since, today) : null, n = Number(existing.poDateSlips) || 0;
     return h('div', { class: 'help', style: 'display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px;color:var(--muted)' },
-      h('span', null, 'In current stage since ', h('b', { style: 'color:var(--ink)' }, since ? fmtDate(since) : '—'), days != null ? ` (${days} days)` : ''),
-      h('span', null, 'Expected PO date pushed back ', h('b', { style: 'color:var(--ink)' }, n + (n === 1 ? ' time' : ' times')), n && existing.origPoDate ? ` · first promised ${fmtDate(existing.origPoDate)}` : ''));
+      h('span', null, 'In current stage since ', h('b', { style: 'color:var(--ink)' }, since ? fmtDate(since) : '-'), days != null ? ` (${days} days)` : ''),
+      h('span', null, 'Expected PO date pushed back ', h('b', { style: 'color:var(--ink)' }, n + (n === 1 ? ' time' : ' times')), n && existing.origPoDate ? ` - first promised ${fmtDate(existing.origPoDate)}` : ''));
   })() : null;
   const body = h('div', null, err, track, form.el);
-  const shell = editorShell({ title: existing ? `${existing.id} · ${existing.account}` : 'Add opportunity', subtitle: existing ? `Updated ${fmtDateTime(existing.updatedAt)} by ${existing.updatedBy || '—'}` : 'Fields marked * are required',
+  const shell = editorShell({ title: existing ? `${existing.id} - ${existing.account}` : 'Add opportunity', subtitle: existing ? `Updated ${fmtDateTime(existing.updatedAt)} by ${existing.updatedBy || '-'}` : 'Fields marked * are required',
     backHash: '#/opps', backLabel: 'Opportunities', body, actions: goBack => {
-      if (ro) return [h('span', { class: 'hint-inline' }, 'View only — your role cannot edit.'), h('button', { class: 'btn', onclick: goBack }, 'Close')];
+      if (ro) return [h('span', { class: 'hint-inline' }, 'View only - your role cannot edit.'), h('button', { class: 'btn', onclick: goBack }, 'Close')];
       const save = h('button', { class: 'btn primary', onclick: async () => {
         const v = form.read(), extra = {};
         if (v.stage === 'Lost' && !v.lossReason) extra.lossReason = 'Required when stage is Lost';
         if (v.poDate && v.funnelDate && v.poDate < v.funnelDate) extra.poDate = 'Cannot be before funnel date';
         if (v.proposalDate && v.funnelDate && v.proposalDate < v.funnelDate) extra.proposalDate = 'Cannot be before funnel date';
         if (!form.validate(extra)) { err.hidden = false; err.textContent = 'Please fix the highlighted fields.'; window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-        err.hidden = true; save.disabled = true; save.textContent = 'Saving…';
+        err.hidden = true; save.disabled = true; save.textContent = 'Saving...';
         try {
           const res = await api.call('saveOpp', { record: { ...v, id: existing?.id, _expectUpdatedAt: existing?.updatedAt } });
           const saved = res.opp;
@@ -101,7 +101,7 @@ export function oppEditor(id) {
           if (i >= 0) state.opps[i] = saved; else state.opps.push(saved);
           if (res.weekly) state.weekly.push(res.weekly);
           rebuild(); guard.dirty = false;
-          toast(existing ? `Saved ${saved.id}` : `Added ${saved.id} and logged it in Weekly progress (week ${res.weekly ? res.weekly.week : '—'})`); location.hash = '#/opps';
+          toast(existing ? `Saved ${saved.id}` : `Added ${saved.id} and logged it in Weekly progress (week ${res.weekly ? res.weekly.week : '-'})`); location.hash = '#/opps';
         } catch (e) { err.hidden = false; err.textContent = e.message; save.disabled = false; save.textContent = 'Save'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
       } }, 'Save');
       return [h('button', { class: 'btn', onclick: goBack }, 'Cancel'), save];

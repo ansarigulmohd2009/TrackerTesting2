@@ -56,7 +56,7 @@ export const OPP_SECTIONS = [
 ];
 
 export const WEEKLY_FIELDS = [
-  { k: 'week', label: 'Week number', type: 'number', req: true, hint: 'consecutive: 1, 2, 3…' },
+  { k: 'week', label: 'Week number', type: 'number', req: true, hint: 'consecutive: 1, 2, 3...' },
   { k: 'oppId', label: 'Opportunity', type: 'opp', req: true, span: 2 },
   { k: 'prevStage', label: 'Previous stage', type: 'select', list: 'stage' },
   { k: 'curStage', label: 'Current stage', type: 'select', list: 'stage', req: true },
@@ -85,7 +85,7 @@ export function listOptions(name) {
 }
 
 /* ---------- fiscal helpers ---------- */
-export function fyOf(d) { // d: Date → 'FY26-27'
+export function fyOf(d) { // d: Date to 'FY26-27'
   const sm = S().fyStartMonth || 4;
   const y = d.getFullYear() - (d.getMonth() + 1 < sm ? 1 : 0);
   return `FY${pad(y % 100)}-${pad((y + 1) % 100)}`;
@@ -131,7 +131,7 @@ export function deriveOpp(o) {
 export function deriveWeekly(rows) {
   const oppById = new Map(state.opps.map(o => [o.id, o]));
   const idx = new Map((stageNames()).map((s, i) => [s, i]));
-  // Weeks in same stage = this week − earliest week in which this opp reported this current stage
+  // Weeks in same stage = this week - earliest week in which this opp reported this current stage
   const firstWeek = new Map();
   rows.forEach(r => { const k = r.oppId + '|' + r.curStage; firstWeek.set(k, Math.min(firstWeek.get(k) ?? Infinity, r.week)); });
   return rows.map(r => {

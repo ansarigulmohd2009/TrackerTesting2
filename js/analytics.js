@@ -1,4 +1,4 @@
-// Analytics engine — recomputes every dashboard of the Excel workbook from raw rows.
+// Analytics engine - recomputes every dashboard of the Excel workbook from raw rows.
 // All ₹ outputs are in Lakhs unless a name says Cr (Crore).
 import { state, S, stageNames, currentFY, quarterStart } from './model.js';
 import { sum, uniq, monthKey, addMonths, parseISO, pad } from './util.js';
@@ -161,7 +161,7 @@ export function winLoss() {
 export function weeklyNew(monthKeySel, zonal = 'All') {
   const [y, m] = monthKeySel.split('-').map(Number);
   const prev = addMonths(monthKeySel, -1);
-  const wk = d => Math.min(5, Math.floor((d - 1) / 7));       // days 1–7 → 0 … 29+ → 4
+  const wk = d => Math.min(5, Math.floor((d - 1) / 7));       // days 1–7 to 0 ... 29+ to 4
   const inMonth = key => rows().filter(r => r.funnelDate && r.funnelDate.slice(0, 7) === key);
   const cur = inMonth(monthKeySel), pv = inMonth(prev);
   const pams = state.lists.pam || [];
@@ -173,7 +173,7 @@ export function weeklyNew(monthKeySel, zonal = 'All') {
     return { pam: p, zonal: zh(p), weeks, n: mine.length, tcv: L(sum(mine, r => r.tcv)), mrc: L(sum(mine, r => r.mrc)) };
   });
   const lastDay = new Date(y, m, 0).getDate();
-  const labels = [[1, 7], [8, 14], [15, 21], [22, 28], [29, lastDay]].map(([a, b], i) => a > lastDay ? `Week ${i + 1}` : `Week ${i + 1} · ${a}–${b}`);
+  const labels = [[1, 7], [8, 14], [15, 21], [22, 28], [29, lastDay]].map(([a, b], i) => a > lastDay ? `Week ${i + 1}` : `Week ${i + 1} - ${a}–${b}`);
   const inScope = rr => rr.filter(r => zonal === 'All' || zh(r.pam) === zonal);
   const c2 = inScope(cur), p2 = inScope(pv);
   return { table, labels, kpi: { n: c2.length, nPrev: p2.length, tcv: L(sum(c2, r => r.tcv)), tcvPrev: L(sum(p2, r => r.tcv)),

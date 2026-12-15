@@ -1,7 +1,7 @@
 // Settings: lists, thresholds, users, activity log, password
 import { h, fmtDateTime, uniq } from '../util.js';
 import { state, S } from '../model.js';
-import { panel, dataTable, openDialog, confirmDialog, toast, icon, empty } from '../ui.js';
+import { panel, dataTable, openDialog, confirmDialog, toast, icon, ico, empty } from '../ui.js';
 import * as api from '../api.js';
 
 const LIST_META = [
@@ -26,7 +26,7 @@ export function settingsView() {
 function listsPanel(isAdmin) {
   const areas = {};
   const lines = (arr, fn = x => x) => arr.map(fn).join('\n');
-  const mk = (k, label, text, hint) => { const t = h('textarea', { rows: 8, disabled: !isAdmin, 'aria-label': label, style: 'font-family:inherit' }, text); areas[k] = t; return h('label', { class: 'fld' }, h('span', null, label, hint ? h('span', { class: 'hint' }, ' · ' + hint) : null), t); };
+  const mk = (k, label, text, hint) => { const t = h('textarea', { rows: 8, disabled: !isAdmin, 'aria-label': label, style: 'font-family:inherit' }, text); areas[k] = t; return h('label', { class: 'fld' }, h('span', null, label, hint ? h('span', { class: 'hint' }, ' - ' + hint) : null), t); };
   const stageTxt = lines(state.lists.stage || [], s => `${s[0]} | ${Math.round(s[1] * 100)}`);
   const pamTxt = lines(state.lists.pam || [], p => `${p[0]} | ${p[1] || ''} | ${p[2] || ''}`);
   const save = h('button', { class: 'btn primary', onclick: async () => {
@@ -49,7 +49,7 @@ function listsPanel(isAdmin) {
 
 function settingsPanel(isAdmin) {
   const s = S(), v = {};
-  const num = (k, label, hint, min, max) => { const i = h('input', { type: 'number', min, max, value: s[k], disabled: !isAdmin }); v[k] = i; return h('label', { class: 'fld' }, h('span', null, label, h('span', { class: 'hint' }, ' · ' + hint)), i); };
+  const num = (k, label, hint, min, max) => { const i = h('input', { type: 'number', min, max, value: s[k], disabled: !isAdmin }); v[k] = i; return h('label', { class: 'fld' }, h('span', null, label, h('span', { class: 'hint' }, ' - ' + hint)), i); };
   const fy = h('select', { disabled: !isAdmin }, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m, i) => h('option', { value: i + 1, selected: s.fyStartMonth === i + 1 }, m)));
   const save = h('button', { class: 'btn primary', onclick: async () => {
     const g = Number(v.ragGreen.value), a = Number(v.ragAmber.value);
@@ -63,7 +63,7 @@ function settingsPanel(isAdmin) {
 
 function digestPanel() {
   const s = S(), v = {};
-  const num = (k, label, hint, min, max) => { const i = h('input', { type: 'number', min, max, value: s[k] ?? '' }); v[k] = i; return h('label', { class: 'fld' }, h('span', null, label, h('span', { class: 'hint' }, ' · ' + hint)), i); };
+  const num = (k, label, hint, min, max) => { const i = h('input', { type: 'number', min, max, value: s[k] ?? '' }); v[k] = i; return h('label', { class: 'fld' }, h('span', null, label, h('span', { class: 'hint' }, ' - ' + hint)), i); };
   const emails = h('input', { type: 'text', value: s.digestEmails || '', placeholder: 'name@company.com, other@company.com' });
   const appUrl = h('input', { type: 'url', value: s.appUrl || '', placeholder: 'https://your-name.github.io/wifi-tracker/' });
   const on = h('input', { type: 'checkbox', checked: s.digestEnabled === true || s.digestEnabled === 'true' });
@@ -81,8 +81,8 @@ function digestPanel() {
   return h('div', null,
     panel('Monday email digest', h('div', { style: 'display:grid;gap:14px;max-width:560px' },
       h('label', { style: 'display:flex;gap:8px;align-items:center' }, on, 'Send the digest every Monday morning'),
-      h('label', { class: 'fld' }, h('span', null, 'Recipients', h('span', { class: 'hint' }, ' · separate with commas')), emails),
-      h('label', { class: 'fld' }, h('span', null, 'Link to this tracker', h('span', { class: 'hint' }, ' · shown at the bottom of the email')), appUrl),
+      h('label', { class: 'fld' }, h('span', null, 'Recipients', h('span', { class: 'hint' }, ' - separate with commas')), emails),
+      h('label', { class: 'fld' }, h('span', null, 'Link to this tracker', h('span', { class: 'hint' }, ' - shown at the bottom of the email')), appUrl),
       num('staleWeeks', 'No-update warning after (weeks)', 'Needs attention flag', 1, 12), num('highValueL', 'High-value deal from (₹ lakh TCV)', 'used for the low-confidence flag', 0, 100000),
       h('div', { class: 'toolbar' }, save, preview, test, snap)),
       'Admins only'),
@@ -97,9 +97,9 @@ async function usersPanel() {
     wrap.replaceChildren(h('div', { class: 'toolbar' }, h('button', { class: 'btn primary', onclick: () => editUser(null, reload) }, icon('plus'), 'Add user')),
       dataTable({ rows: users, pageSize: 0, columns: [{ key: 'username', label: 'Username' }, { key: 'name', label: 'Name' }, { key: 'role', label: 'Role' },
         { key: 'active', label: 'Status', render: u => u.active ? h('span', { class: 'chip won' }, 'Active') : h('span', { class: 'chip' }, 'Disabled') },
-        { key: 'act', label: '', sortable: false, cls: 'act', export: false, render: u => h('span', null, h('button', { class: 'icon-btn', 'aria-label': 'Edit ' + u.username, onclick: () => editUser(u, reload) }, icon('edit')),
-          u.username !== state.user.username ? h('button', { class: 'icon-btn', 'aria-label': 'Delete ' + u.username, onclick: async () => { if (await confirmDialog({ title: 'Delete user?', message: `${u.username} will no longer be able to sign in.` })) { try { await api.call('deleteUser', { username: u.username }); toast('User deleted'); reload(); } catch (e) { toast(e.message, 'err'); } } } }, icon('trash')) : null) }] }),
-      h('p', { style: 'color:var(--muted);font-size:12.5px' }, 'Admin: everything · Editor: add, edit and delete opportunities and weekly updates · Viewer: dashboards and records, read only. New and reset passwords are temporary — the user must change them at next sign-in.'));
+        { key: 'act', label: '', sortable: false, cls: 'act', export: false, render: u => h('span', null, h('button', { class: 'icon-btn', 'aria-label': 'Edit ' + u.username, onclick: () => editUser(u, reload) }, ico('edit', 'Edit')),
+          u.username !== state.user.username ? h('button', { class: 'icon-btn', 'aria-label': 'Delete ' + u.username, onclick: async () => { if (await confirmDialog({ title: 'Delete user?', message: `${u.username} will no longer be able to sign in.` })) { try { await api.call('deleteUser', { username: u.username }); toast('User deleted'); reload(); } catch (e) { toast(e.message, 'err'); } } } }, ico('trash', 'Delete')) : null) }] }),
+      h('p', { style: 'color:var(--muted);font-size:12.5px' }, 'Admin: everything - Editor: add, edit and delete opportunities and weekly updates - Viewer: dashboards and records, read only. New and reset passwords are temporary - the user must change them at next sign-in.'));
   };
   const reload = async () => { users = await api.call('listUsers'); draw(); };
   draw(); return wrap;

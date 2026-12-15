@@ -1,0 +1,90 @@
+/* Dark dashboard look: near-black canvas, bordered rounded cards, tinted KPI tiles, calm tables.
+   Every rule is scoped to html[data-ui="dusk"]; it always renders dark, whatever the light/dark toggle says. */
+html[data-ui="dusk"]:root {
+  color-scheme: dark;
+  --bg: #0a0a0b; --surface: #111113; --surface-2: #17171a; --ink: #f2f2f3; --muted: #9b9ba3; --faint: #75757d;
+  --line: #222226; --line-strong: #303036;
+  --accent: #4f7cff; --accent-ink: #ffffff; --accent-soft: #1a2342;
+  --side: #0d0d0f; --side-ink: #c9c9cf; --side-muted: #75757d; --side-active: #1a1a1e;
+  --good: #34d399; --warn: #f5b942; --bad: #f2646a;
+  --good-soft: #10261f; --warn-soft: #2e2511; --bad-soft: #2f1618;
+  --s1: #f5a524; --s2: #22b8a8; --s3: #ec4899; --s4: #4f7cff; --s5: #34d399; --s6: #a78bfa; --s7: #f2646a; --s8: #94a3b8;
+  --radius: 14px; --font: Inter, "Segoe UI", system-ui, Arial, sans-serif;
+}
+html[data-ui="dusk"] body { background: var(--bg); color: var(--ink); }
+html[data-ui="dusk"] .app { grid-template-columns: 244px 1fr; gap: 0; }
+/* sidebar */
+html[data-ui="dusk"] .side { border-right: 1px solid var(--line); }
+html[data-ui="dusk"] .brand { padding: 18px 16px 12px; }
+html[data-ui="dusk"] .brand small { color: var(--side-muted); }
+html[data-ui="dusk"] .nav { padding: 4px 10px 16px; }
+html[data-ui="dusk"] .nav h6 { margin: 18px 10px 6px; color: var(--side-muted); font-weight: 500; }
+html[data-ui="dusk"] .nav a { border-radius: 9px; padding: 8px 10px; color: var(--side-ink); }
+html[data-ui="dusk"] .nav a:hover { background: var(--surface-2); color: #fff; }
+html[data-ui="dusk"] .nav a[aria-current="page"] { background: var(--side-active); color: #fff; box-shadow: none; outline: 1px solid var(--line-strong); outline-offset: -1px; }
+html[data-ui="dusk"] .nav a[aria-current="page"] svg { color: var(--accent); opacity: 1; }
+html[data-ui="dusk"] .nav a .badge { background: var(--bad-soft); color: var(--bad); border: 1px solid #4a2427; }
+html[data-ui="dusk"] .side-foot { border-top: 1px solid var(--line); }
+html[data-ui="dusk"] .avatar { background: linear-gradient(135deg, #f5a524, #ec4899); color: #fff; }
+html[data-ui="dusk"] .side-foot button { border-color: var(--line-strong); border-radius: 8px; background: var(--surface); }
+/* top bar */
+html[data-ui="dusk"] .top { background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+html[data-ui="dusk"] .top h1 { font-size: 18px; font-weight: 600; }
+html[data-ui="dusk"] .demo-banner { background: #2a2210; color: #f5d98a; border-bottom: 1px solid #3d3216; }
+html[data-ui="dusk"] .demo-banner a { color: #f5d98a; }
+/* controls */
+html[data-ui="dusk"] .btn { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px; color: var(--ink); }
+html[data-ui="dusk"] .btn:hover { background: var(--surface-2); }
+html[data-ui="dusk"] .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-ui="dusk"] .btn.danger { color: var(--bad); }
+html[data-ui="dusk"] .icon-btn { border-radius: 8px; color: var(--muted); }
+html[data-ui="dusk"] .icon-btn:hover { background: var(--surface-2); color: #fff; }
+html[data-ui="dusk"] input[type=text], html[data-ui="dusk"] input[type=password], html[data-ui="dusk"] input[type=number], html[data-ui="dusk"] input[type=date],
+html[data-ui="dusk"] input[type=search], html[data-ui="dusk"] select, html[data-ui="dusk"] textarea { background: var(--surface); border-color: var(--line-strong); border-radius: 9px; color: var(--ink); }
+html[data-ui="dusk"] input:focus, html[data-ui="dusk"] select:focus, html[data-ui="dusk"] textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 0; border-color: var(--accent); }
+html[data-ui="dusk"] .seg { border-radius: 9px; background: var(--surface); border-color: var(--line-strong); padding: 2px; }
+html[data-ui="dusk"] .seg button { border-radius: 7px; }
+html[data-ui="dusk"] .seg button[aria-pressed="true"] { background: var(--surface-2); color: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+html[data-ui="dusk"] .computed { background: var(--surface-2); border-radius: 9px; }
+/* cards */
+html[data-ui="dusk"] .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+html[data-ui="dusk"] .panel > header { padding: 16px 18px 0; }
+html[data-ui="dusk"] .panel > header h3 { font-size: 14px; font-weight: 600; }
+html[data-ui="dusk"] .panel .body { padding: 14px 18px 18px; }
+html[data-ui="dusk"] .sheet { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; }
+html[data-ui="dusk"] .toast { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); }
+/* KPI tiles: separate cards, each with a tinted icon tile like a dashboard card */
+html[data-ui="dusk"] .kpis { background: transparent; border: 0; border-radius: 0; overflow: visible; gap: 12px; }
+html[data-ui="dusk"] .kpi { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin: 0; padding: 16px 16px 14px 62px; }
+html[data-ui="dusk"] .kpi::before { content: ""; position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-radius: 9px;
+  background: color-mix(in srgb, var(--tile, var(--s1)) 18%, transparent); border: 1px solid color-mix(in srgb, var(--tile, var(--s1)) 40%, transparent); }
+html[data-ui="dusk"] .kpi::after { content: ""; position: absolute; left: 26px; top: 26px; width: 12px; height: 12px; border-radius: 3px; background: var(--tile, var(--s1)); }
+html[data-ui="dusk"] .kpi:nth-child(4n+1) { --tile: var(--s3); } html[data-ui="dusk"] .kpi:nth-child(4n+2) { --tile: var(--s2); }
+html[data-ui="dusk"] .kpi:nth-child(4n+3) { --tile: var(--s6); } html[data-ui="dusk"] .kpi:nth-child(4n) { --tile: var(--s1); }
+html[data-ui="dusk"] .kpi.lead { background: var(--surface); --tile: var(--accent); }
+html[data-ui="dusk"] .kpi.lead .v { color: #fff; }
+html[data-ui="dusk"] .kpi .l { color: var(--muted); font-size: 12.5px; }
+html[data-ui="dusk"] .kpi .v { font-size: 24px; margin-top: 4px; }
+html[data-ui="dusk"] .kpi .s { color: var(--faint); }
+/* tables: quiet, no grid; dim header, hairline row separators */
+html[data-ui="dusk"] .tbl-wrap { background: transparent; border: 1px solid var(--line); border-radius: 16px; }
+html[data-ui="dusk"] .panel .tbl-wrap { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; margin-top: 12px; }
+html[data-ui="dusk"] table.t th { background: var(--surface); color: var(--faint); font-weight: 500; border-bottom: 1px solid var(--line); padding: 12px 14px; }
+html[data-ui="dusk"] table.t td { border-bottom: 1px solid var(--line); padding: 11px 14px; color: #e6e6ea; }
+html[data-ui="dusk"] table.t tbody tr:hover td { background: var(--surface-2); }
+html[data-ui="dusk"] table.t tfoot td { background: var(--surface-2); border-top: 1px solid var(--line-strong); color: #fff; }
+html[data-ui="dusk"] .bar-cell i { border-radius: 999px; }
+/* status */
+html[data-ui="dusk"] .chip { background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--side-ink); }
+html[data-ui="dusk"] .chip.won { background: var(--good-soft); color: var(--good); border-color: #1d4a3a; }
+html[data-ui="dusk"] .chip.lost { background: var(--bad-soft); color: var(--bad); border-color: #4a2427; }
+html[data-ui="dusk"] .chip.open { background: var(--accent-soft); color: #9db6ff; border-color: #2a3a72; }
+/* login: centered dark card */
+html[data-ui="dusk"] .login { display: grid; grid-template-columns: 1fr; place-items: center; background: radial-gradient(900px 500px at 50% 0%, #15171f, var(--bg)); padding: 24px; }
+html[data-ui="dusk"] .login .form { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; padding: 30px 32px; display: block; width: min(410px, 100%); }
+html[data-ui="dusk"] .login form { width: 100%; }
+html[data-ui="dusk"] .login-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+html[data-ui="dusk"] .login form h3 { display: none; }
+html[data-ui="dusk"] .login .help { color: var(--muted); }
+/* version switch */
+html[data-ui="dusk"] .ui-seg { background: var(--surface); border-color: var(--line-strong); }

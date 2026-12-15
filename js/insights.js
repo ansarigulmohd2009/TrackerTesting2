@@ -171,18 +171,18 @@ export function digestHtml(d) {
       rows.map(r => '<tr>' + r.map(x => `<td style="padding:6px 8px;border-bottom:1px solid #e3e9f0">${esc(x)}</td>`).join('') + '</tr>').join('') + '</table>';
   const h2 = t => `<h2 style="font-size:15px;margin:18px 0 2px;color:#0f2742">${t}</h2>`;
   let html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#1c2b3a;max-width:720px">';
-  html += `<h1 style="font-size:19px;margin:0 0 4px;color:#0f2742">Managed Wi-Fi pipeline · week of ${esc(d.today)}</h1>`;
-  html += `<p style="margin:0 0 10px;color:#6b7a8c;font-size:13px">${c.open} open deals · funnel ${lk(c.funnelTcv, L)} · weighted ${lk(c.weighted, L)} · won ${c.won} · win rate ${Math.round(c.winRate * 100)}%</p>`;
+  html += `<h1 style="font-size:19px;margin:0 0 4px;color:#0f2742">Managed Wi-Fi pipeline - week of ${esc(d.today)}</h1>`;
+  html += `<p style="margin:0 0 10px;color:#6b7a8c;font-size:13px">${c.open} open deals - funnel ${lk(c.funnelTcv, L)} - weighted ${lk(c.weighted, L)} - won ${c.won} - win rate ${Math.round(c.winRate * 100)}%</p>`;
   html += h2("Last week's movement" + (p ? ` (since ${esc(p.date)})` : ''));
   if (!d.moves) html += '<p style="color:#6b7a8c;margin:4px 0 14px">No earlier snapshot yet. Movement will appear from next week.</p>';
   else {
-    html += `<p style="margin:4px 0 8px;font-size:13px">New ${d.moves.new.length} · Moved forward ${d.moves.forward.length} · Moved back ${d.moves.back.length} · Won ${d.moves.won.length} · Lost ${d.moves.lost.length}</p>`;
+    html += `<p style="margin:4px 0 8px;font-size:13px">New ${d.moves.new.length} - Moved forward ${d.moves.forward.length} - Moved back ${d.moves.back.length} - Won ${d.moves.won.length} - Lost ${d.moves.lost.length}</p>`;
     const mv = [];
-    [['New', 'new'], ['Forward', 'forward'], ['Back', 'back'], ['Won', 'won'], ['Lost', 'lost']].forEach(k => d.moves[k[1]].slice(0, 6).forEach(m => mv.push([k[0], m.account, m.prevStage ? m.prevStage + ' → ' + m.stage : m.stage, lk(m.tcv, L)])));
+    [['New', 'new'], ['Forward', 'forward'], ['Back', 'back'], ['Won', 'won'], ['Lost', 'lost']].forEach(k => d.moves[k[1]].slice(0, 6).forEach(m => mv.push([k[0], m.account, m.prevStage ? m.prevStage + ' to ' + m.stage : m.stage, lk(m.tcv, L)])));
     html += table(['Move', 'Account', 'Stage', 'TCV'], mv);
   }
   html += h2('Top deals by weighted value') + table(['Account', 'PAM', 'Stage', 'TCV', 'Weighted', 'Expected PO'], d.top.map(t => [t.account, t.pam, t.stage, lk(t.tcv, L), lk(t.weighted, L), t.poDate || '–']));
-  html += h2(`Needs attention (${d.attention.length})`) + table(['Account', 'PAM', 'Why'], d.attention.slice(0, 10).map(a => [a.account, a.pam, a.flags.map(f => f.detail).join(' · ')]));
+  html += h2(`Needs attention (${d.attention.length})`) + table(['Account', 'PAM', 'Why'], d.attention.slice(0, 10).map(a => [a.account, a.pam, a.flags.map(f => f.detail).join(' - ')]));
   html += h2('Stalled deals (30+ days in the same stage)') + table(['Account', 'PAM', 'Stage', 'Days'], d.stalled.slice(0, 10).map(s => [s.account, s.pam, s.stage, s.days]));
   if (d.appUrl) html += `<p style="margin:18px 0 0"><a href="${esc(d.appUrl)}" style="color:#1d5fe0">Open the tracker</a></p>`;
   return html + '</div>';

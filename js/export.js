@@ -12,7 +12,7 @@ function save(url, name) { const a = h('a', { href: url, download: name }); docu
 export async function exportImage(node, kind, baseName) {
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#ffffff';
   const opts = { pixelRatio: 2, backgroundColor: bg, skipFonts: true, cacheBust: false, filter: n => !(n.classList && n.classList.contains('no-export')) };
-  toast(`Preparing ${kind.toUpperCase()}…`);
+  toast(`Preparing ${kind.toUpperCase()}...`);
   try {
     const url = kind === 'svg' ? await toSvg(node, opts) : await toPng(node, opts);
     save(url, `${baseName}-${stamp()}.${kind}`);
@@ -57,7 +57,7 @@ function dashSheet(c) {
   const zt = c.zonalTotals; const zTot = [tot('TOTAL'), { ...tot(zt.pams), format: '0' }, ...zt.cells.map(v => ({ ...tot(v), format: fmt })), { ...tot(zt.total), format: fmt }, { ...tot(zt.n), format: '0' }, { ...tot(zt.tcv), format: '#,##0.0' }, { ...tot(zt.mrc), format: '#,##0.0' }];
   const data = [
     [{ value: 'Weekly Dashboard – New Funnel Creation (PAM-wise)', fontWeight: 'bold', fontSize: 16 }],
-    [`Managed Wi-Fi Pipeline · amounts in ₹ Lakhs unless stated · generated ${fmtDate(new Date().toISOString().slice(0, 10))}`],
+    [`Managed Wi-Fi Pipeline - amounts in ₹ Lakhs unless stated - generated ${fmtDate(new Date().toISOString().slice(0, 10))}`],
     [bold('Month'), c.monthLabel, bold('Zonal Head'), c.zonal, bold('Show'), c.metricName], [],
     ...c.kpis.map(([l, v]) => [bold(l), v === '' || v == null ? null : (typeof v === 'number' ? { value: v, format: '#,##0.0' } : v)]), [],
     [{ value: 'NEW FUNNEL CREATED – PAM-WISE (by Funnel Generated Date, all statuses)', fontWeight: 'bold' }], hdr, ...body, totRow, [],
@@ -66,7 +66,7 @@ function dashSheet(c) {
 }
 
 export async function exportWeeklyExcel(ctx) {
-  toast('Preparing Excel…');
+  toast('Preparing Excel...');
   try {
     const blob = await writeXlsx([dashSheet(ctx), oppSheet(), weeklySheet()], { fontFamily: 'Calibri', fontSize: 11 }).toBlob();
     save(URL.createObjectURL(blob), `Weekly-Dashboard-${ctx.fileMonth}.xlsx`);
