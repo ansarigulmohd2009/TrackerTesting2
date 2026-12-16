@@ -54,3 +54,19 @@ API_URL: 'https://script.google.com/macros/s/XXXXXXXX/exec',
 - **Pipeline trend** charts the weekly snapshots and shows what changed since any earlier snapshot (new, moved forward, moved back, won, lost, removed). Trend history starts from your first snapshot; it cannot be rebuilt for earlier weeks.
 - **Forecast trust** uses the stage-change history the app now records (the date each deal entered its stage, and how many times its expected PO date was pushed later). Stage speed and PAM reliability need some weeks of use before they become meaningful. Existing deals start counting from the day you upgrade.
 - Google free accounts can send about 100 emails per day; the digest uses one per recipient list.
+
+## Priority accounts (top account funnel tracker)
+
+A separate module in the sidebar: **Priority accounts** and **Identified opps**. It has its own three tabs, created automatically the first time anyone opens it: `PriorityAccounts`, `PA_Meetings`, `PA_Opps`. No existing tab, column or screen is changed.
+
+**Upgrading**
+1. Open Extensions > Apps Script, replace the code in `Code.gs` with the new file and save.
+2. Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy. The web app URL stays the same.
+3. Upload the new front-end files (including `dist/app.js`) to GitHub. You do not need to run `setup` again.
+
+**How it works**
+- One row per account: name, logo ID, contact person, contact no, email, CSM, ZH (filled from PAM), PAM, tier A/B/C, vertical, circle, annual potential, sites, current Wi-Fi vendor, contract end, decision maker, next meeting, notes.
+- Many meetings per account. Last meeting and days since last contact are worked out from the meeting log; an account with no contact for 30 days is flagged.
+- Many identified opportunities per account. **Qualify and add to funnel** opens the normal opportunity form, prefilled from the account and the idea. Saving creates the opportunity (with its first Weekly progress row, as usual) and marks the idea Qualified and linked.
+- An account's funnel summary shows linked opportunities plus any opportunity with the same account name.
+- Deleting an account deletes its meetings and identified opportunities, not funnel opportunities. Viewers can read but not change anything.

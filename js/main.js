@@ -7,6 +7,7 @@ import * as D from './views/dashboards.js';
 import { oppsView, oppEditor } from './views/opps.js';
 import { weeklyView, weeklyEditor } from './views/weekly.js';
 import { settingsView, changePasswordDialog } from './views/admin.js';
+import { accountsView, ideasView, accountRoute, accountTitle } from './views/priority.js';
 import { attentionView, trendView, trustView, attentionList } from './views/insights.js';
 
 const ROUTES = [
@@ -25,6 +26,9 @@ const ROUTES = [
   { id: 'attention', title: 'Needs attention', sub: 'Where leadership should act this week', icon: 'alert', view: attentionView },
   { id: 'trend', title: 'Pipeline trend', sub: 'Weekly snapshots and what changed', icon: 'pulse', view: trendView },
   { id: 'trust', title: 'Forecast trust', sub: 'Stage speed, stalled deals and PO-date reliability', icon: 'shield', view: trustView },
+  { group: 'Priority accounts' },
+  { id: 'accounts', title: 'Priority accounts', sub: 'Top account funnel tracker', icon: 'star', view: accountsView, editor: accountRoute, paramTitle: accountTitle },
+  { id: 'ideas', title: 'Identified opps', sub: 'Opportunities spotted at priority accounts', icon: 'layers', view: ideasView },
   { group: 'Records' },
   { id: 'opps', title: 'Opportunities', sub: 'View, add, edit and delete', icon: 'list', view: oppsView, editor: oppEditor },
   { id: 'weekly', title: 'Weekly progress', sub: 'Week-by-week updates per opportunity', icon: 'check', view: weeklyView, editor: weeklyEditor },
@@ -111,8 +115,8 @@ function route() {
   currentId = r.id; destroyCharts(); guard.dirty = false;
   $$nav().forEach(a => { if (a.dataset.id === r.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const editing = param && r.editor;
-  $('#ptitle').textContent = editing ? r.title + (param === 'new' ? ' - New' : ' - ' + param) : r.title;
-  $('#psub').textContent = editing ? 'Editing in full page - nothing closes until you save or cancel' : r.sub; document.title = `${r.title} - ${CONFIG.APP_NAME}`;
+  $('#ptitle').textContent = editing ? (r.paramTitle ? r.paramTitle(param) : r.title + (param === 'new' ? ' - New' : ' - ' + param)) : r.title;
+  $('#psub').textContent = editing ? (r.paramTitle ? r.sub : 'Editing in full page - nothing closes until you save or cancel') : r.sub; document.title = `${r.title} - ${CONFIG.APP_NAME}`;
   const page = $('#page'); page.replaceChildren();
   try { page.append(editing ? r.editor(param, query) : r.view()); } catch (e) { console.error(e); page.append(h('div', { class: 'empty' }, h('h4', null, 'This page failed to load'), h('div', null, e.message))); }
   updateBadge();

@@ -49,7 +49,7 @@ export function weeklyEditor(id, query = '') {
   const presetOpp = (new URLSearchParams(query).get('opp')) || '';
   const isNew = id === 'new' || !id;
   const existing = isNew ? null : state.weekly.find(w => w.id === id);
-  if (!isNew && !existing) return h('div', null, empty('Update not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/weekly' }, 'Back Back to weekly progress')));
+  if (!isNew && !existing) return h('div', null, empty('Update not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/weekly' }, 'Back to weekly progress')));
   const ro = !canEdit();
   const oppOptions = [...state.opps].sort((a, b) => b.id.localeCompare(a.id)).map(o => ({ value: o.id, label: `${o.id} - ${o.account} - ${o.name}` }));
   const values = existing ? { ...existing } : { week: Math.max(0, ...state.weekly.map(w => w.week)) || 1, oppId: presetOpp, interaction: 'Y', mgmtSupport: 'N' };

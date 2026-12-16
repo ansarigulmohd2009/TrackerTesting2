@@ -60,7 +60,7 @@ export const openOpp = id => { location.hash = '#/opps/' + (id || 'new'); };
 export function oppEditor(id) {
   const isNew = id === 'new' || !id;
   const existing = isNew ? null : state.opps.find(o => o.id === id);
-  if (!isNew && !existing) return h('div', null, empty('Opportunity not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/opps' }, 'Back Back to opportunities')));
+  if (!isNew && !existing) return h('div', null, empty('Opportunity not found', `${id} may have been deleted.`), h('div', { style: 'text-align:center' }, h('a', { class: 'btn', href: '#/opps' }, 'Back to opportunities')));
   const ro = !canEdit();
   const today = new Date().toISOString().slice(0, 10);
   const values = existing ? { ...existing } : { stage: state.lists.stage?.[0]?.[0] || '', probability: stageProb(state.lists.stage?.[0]?.[0]) ?? 0.05, funnelDate: today, existing: 'N', newLogo: 'N', managed: 'Y', internet: 'N' };

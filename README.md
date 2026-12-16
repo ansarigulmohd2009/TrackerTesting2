@@ -23,3 +23,6 @@ Pick a look with the Plain / Modern / Dark buttons in the top bar (also on the s
 - **Dark**: near-black dashboard with rounded cards, tinted KPI tiles and quiet tables. It stays dark whatever the light/dark button says.
 
 Styles: `css/app.css` (modern), `css/plain.css`, `css/dusk.css` (dark). Plain and Dark are scoped overrides, so Modern is untouched.
+
+## Priority accounts
+Separate module (sidebar group "Priority accounts"): `js/pa.js`, `js/views/priority.js`, `js/demo-pa.js` (demo data) and the "PRIORITY ACCOUNTS" block in `backend/Code.gs`. It reads opportunities but never changes the existing analytics. See SETUP.md for upgrade steps.

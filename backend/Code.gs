@@ -491,6 +491,10 @@ function route_(req) {
     case 'takeSnapshot': requireRole_(sess, ['admin', 'editor']); return withLock_(function () { var r = takeSnapshot_(sess.u); audit_(sess, 'create', 'Snapshot', r.date, 'Manual snapshot'); return { snapshot: r, snapshots: readSnapshots_() }; });
     case 'digestPreview': requireRole_(sess, ['admin']); var dd = digestData_(); return { subject: digestSubject_(dd), html: digestHtml_(dd) };
     case 'sendDigest': requireRole_(sess, ['admin']); return sendDigest_(sess);
+    case 'paLoad': return paLoad_();
+    case 'paSave': requireRole_(sess, ['admin', 'editor']); return withLock_(function () { return paSave_(sess, req.kind, req.record); });
+    case 'paDelete': requireRole_(sess, ['admin', 'editor']); return withLock_(function () { return paDelete_(sess, req.kind, req.id); });
+    case 'paLink': requireRole_(sess, ['admin', 'editor']); return withLock_(function () { return paLink_(sess, req.ideaId, req.oppId); });
     case 'audit': requireRole_(sess, ['admin']); return readAudit_();
     default: throw fail_('Unknown action');
   }
@@ -1144,6 +1148,111 @@ function installTriggers() {
   ScriptApp.newTrigger('snapshotJob').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(6).create();
   ScriptApp.newTrigger('digestJob').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).create();
   Logger.log('Triggers installed: snapshot Monday ~06:00, digest Monday ~08:00 (script time zone).');
+}
+
+/* =========================================================================
+ * PRIORITY ACCOUNTS (separate module: its own tabs and actions; reads the
+ * Opportunities tab only to confirm that a linked funnel opportunity exists)
+ * ========================================================================= */
+var PA_ACC = 'PriorityAccounts', PA_MEET = 'PA_Meetings', PA_IDEA = 'PA_Opps';
+var PA_ACC_COLS = ['id', 'account', 'logoId', 'tier', 'vertical', 'circle', 'potential', 'sites', 'csm', 'zh', 'pam', 'contactName', 'contactNo', 'email',
+  'incumbent', 'contractEnd', 'decisionMaker', 'status', 'nextMeetingDate', 'notes', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+var PA_MEET_COLS = ['id', 'accountId', 'date', 'attendees', 'notes', 'nextStep', 'nextDate', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+var PA_IDEA_COLS = ['id', 'accountId', 'title', 'description', 'estValue', 'status', 'identifiedDate', 'funnelOppId', 'notes', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+var PA_KINDS = {
+  account: { sheet: PA_ACC, cols: PA_ACC_COLS, num: ['potential', 'sites'], date: ['contractEnd', 'nextMeetingDate'], prefix: 'PA-', req: ['account', 'pam'], label: 'Priority account' },
+  meeting: { sheet: PA_MEET, cols: PA_MEET_COLS, num: [], date: ['date', 'nextDate'], prefix: 'MT-', req: ['accountId', 'date'], label: 'Meeting' },
+  idea:    { sheet: PA_IDEA, cols: PA_IDEA_COLS, num: ['estValue'], date: ['identifiedDate'], prefix: 'IO-', req: ['accountId', 'title'], label: 'Identified opportunity' }
+};
+var PA_TIERS = ['A', 'B', 'C'], PA_ACC_STATUS = ['Active', 'On hold'], PA_IDEA_STATUS = ['Identified', 'Qualified', 'Dropped'];
+
+function ensurePA_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(PA_KINDS).forEach(function (k) {
+    var c = PA_KINDS[k];
+    ensureSheet_(ss, c.sheet, c.cols);
+    ensureColumns_(c.sheet, c.cols);
+    fmtText_(ss.getSheetByName(c.sheet), c.cols, ['id', 'accountId', 'funnelOppId', 'createdAt', 'updatedAt'].concat(c.date));
+  });
+}
+function paLoad_() {
+  ensurePA_();
+  return {
+    accounts: readTyped_(PA_ACC, PA_ACC_COLS, PA_KINDS.account.num, PA_KINDS.account.date),
+    meetings: readTyped_(PA_MEET, PA_MEET_COLS, [], PA_KINDS.meeting.date),
+    ideas: readTyped_(PA_IDEA, PA_IDEA_COLS, PA_KINDS.idea.num, PA_KINDS.idea.date)
+  };
+}
+function paSave_(sess, kind, rec) {
+  var c = PA_KINDS[kind]; if (!c) throw fail_('Unknown record type.');
+  ensurePA_();
+  rec = cleanRecord_(rec, c.cols, c.num, c.date);
+  c.req.forEach(function (k) { if (rec[k] === '' || rec[k] === null || rec[k] === undefined) throw fail_('Missing required field: ' + k); });
+  if (kind === 'account') {
+    if (rec.tier && PA_TIERS.indexOf(rec.tier) < 0) throw fail_('Tier must be A, B or C.');
+    if (rec.status && PA_ACC_STATUS.indexOf(rec.status) < 0) throw fail_('Status must be Active or On hold.');
+    if (rec.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)) throw fail_('Email address is not valid.');
+    if (!rec.status) rec.status = 'Active';
+    ['potential', 'sites'].forEach(function (k) { if (rec[k] !== '' && Number(rec[k]) < 0) throw fail_(k + ' cannot be negative.'); });
+  } else if (!findRow_(sheet_(PA_ACC), PA_ACC_COLS, 'id', rec.accountId)) throw fail_('Priority account ' + rec.accountId + ' no longer exists.');
+  if (kind === 'idea') {
+    if (rec.status && PA_IDEA_STATUS.indexOf(rec.status) < 0) throw fail_('Status must be Identified, Qualified or Dropped.');
+    if (rec.estValue !== '' && Number(rec.estValue) < 0) throw fail_('Estimated value cannot be negative.');
+    if (!rec.identifiedDate) rec.identifiedDate = todayStr_();
+  }
+  var sh = sheet_(c.sheet), now = new Date().toISOString();
+  var existing = rec.id ? findRow_(sh, c.cols, 'id', rec.id) : null;
+  if (rec.id && !existing) throw fail_(c.label + ' ' + rec.id + ' no longer exists.');
+  if (!existing) {
+    if (kind === 'idea') { rec.funnelOppId = ''; if (rec.status === 'Qualified') rec.status = 'Identified'; if (!rec.status) rec.status = 'Identified'; }
+    rec.id = nextId_(sh, c.cols, 'id', c.prefix, 4);
+    rec.createdBy = sess.u; rec.createdAt = now; rec.updatedBy = sess.u; rec.updatedAt = now;
+    sh.appendRow(toRow_(c.cols, rec));
+    audit_(sess, 'create', c.label, rec.id, rec.account || rec.title || rec.date || '');
+    return typed_(rec, c.num);
+  }
+  if (normStamp_(existing.obj.updatedAt) !== String(req_(rec, '_expectUpdatedAt', normStamp_(existing.obj.updatedAt)))) throw fail_('This record was changed by someone else. Reload and try again.', 'CONFLICT');
+  if (kind === 'idea') {                                   // the link to the funnel is server-controlled
+    rec.funnelOppId = existing.obj.funnelOppId || '';
+    if (rec.funnelOppId) rec.status = 'Qualified';
+    else if (rec.status === 'Qualified') throw fail_('Use "Qualify and add to funnel" to qualify an opportunity.');
+    if (rec.accountId !== existing.obj.accountId) rec.accountId = existing.obj.accountId;
+  }
+  if (kind === 'meeting' && rec.accountId !== existing.obj.accountId) rec.accountId = existing.obj.accountId;
+  rec.createdBy = existing.obj.createdBy; rec.createdAt = normStamp_(existing.obj.createdAt); rec.updatedBy = sess.u; rec.updatedAt = now;
+  sh.getRange(existing.rowNum, 1, 1, c.cols.length).setValues([toRow_(c.cols, rec)]);
+  audit_(sess, 'update', c.label, rec.id, rec.account || rec.title || rec.date || '');
+  return typed_(rec, c.num);
+}
+function paDeleteRows_(sheetName, cols, key, value) {
+  var sh = sheet_(sheetName), rows = readRows_(sh, cols), n = 0;
+  for (var i = rows.length - 1; i >= 0; i--) if (String(rows[i][key]) === String(value)) { sh.deleteRow(rows[i]._row); n++; }
+  return n;
+}
+function paDelete_(sess, kind, id) {
+  var c = PA_KINDS[kind]; if (!c) throw fail_('Unknown record type.');
+  ensurePA_();
+  var hit = findRow_(sheet_(c.sheet), c.cols, 'id', id);
+  if (!hit) throw fail_(c.label + ' ' + id + ' not found.');
+  var removed = 0;
+  if (kind === 'account') removed = paDeleteRows_(PA_MEET, PA_MEET_COLS, 'accountId', id) + paDeleteRows_(PA_IDEA, PA_IDEA_COLS, 'accountId', id);
+  sheet_(c.sheet).deleteRow(hit.rowNum);
+  audit_(sess, 'delete', c.label, id, (hit.obj.account || hit.obj.title || '') + (removed ? ' (+' + removed + ' meetings/opps)' : ''));
+  return { id: id, removed: removed };
+}
+/** Marks an identified opportunity as Qualified and links it to the funnel opportunity created from it. */
+function paLink_(sess, ideaId, oppId) {
+  ensurePA_();
+  var sh = sheet_(PA_IDEA), hit = findRow_(sh, PA_IDEA_COLS, 'id', ideaId);
+  if (!hit) throw fail_('Identified opportunity ' + ideaId + ' not found.');
+  if (hit.obj.funnelOppId) throw fail_(ideaId + ' is already linked to ' + hit.obj.funnelOppId + '.');
+  if (!findRow_(sheet_(SHEETS.OPP), OPP_COLS, 'id', oppId)) throw fail_('Opportunity ' + oppId + ' not found.');
+  var rec = hit.obj, now = new Date().toISOString();
+  rec.funnelOppId = oppId; rec.status = 'Qualified'; rec.updatedBy = sess.u; rec.updatedAt = now;
+  sh.getRange(hit.rowNum, 1, 1, PA_IDEA_COLS.length).setValues([toRow_(PA_IDEA_COLS, rec)]);
+  audit_(sess, 'update', 'Identified opportunity', ideaId, 'Qualified, added to funnel as ' + oppId);
+  var out = typed_(rec, PA_KINDS.idea.num); out.identifiedDate = normDate_(out.identifiedDate); out.createdAt = normStamp_(out.createdAt); out.updatedAt = now;
+  return out;
 }
 
 /* =========================================================================

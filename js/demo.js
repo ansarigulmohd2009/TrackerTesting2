@@ -1,6 +1,7 @@
 // Demo backend: same contract as Code.gs, stored in this browser's localStorage.
 // Demo logins:  admin / admin123 - editor / editor123 - viewer / viewer123
 import { SEED } from './seed.js';
+import { handlePA } from './demo-pa.js';
 import { summarize, dealRow, diffDeals, digestData, digestHtml } from './insights.js';
 
 const KEY = 'wifi_tracker_demo_v2';
@@ -205,6 +206,7 @@ export async function handle(req) {
       save(db); return ok({ saved: true });
     }
     case 'deleteUser': { const d = need('admin'); if (d) return d; if (req.username === me.username) return fail('You cannot delete your own account.'); db.users = db.users.filter(u => u.username !== req.username); save(db); return ok({ deleted: req.username }); }
+    case 'paLoad': case 'paSave': case 'paDelete': case 'paLink': return handlePA(req, db, me, { ok, fail, need, log, nextId, save, now });
     case 'snapshotDeals': return ok({ date: req.date, deals: db.snapDeals[req.date] || [] });
     case 'takeSnapshot': {
       const d = need('admin', 'editor'); if (d) return d;
