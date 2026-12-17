@@ -23,6 +23,7 @@ export function oppsView() {
         { key: 'stage', label: 'Stage' }, { key: 'prob', label: 'Prob.', num: true, render: r => pct(r.prob) },
         { key: 'mrc', label: 'MRC (₹)', num: true, render: r => nInt(r.mrc) }, { key: 'tcv', label: 'TCV (₹ L)', num: true, render: r => nDec(toLakh(r.tcv), 2) },
         { key: 'funnelDate', label: 'Funnel date', render: r => fmtDate(r.funnelDate) }, { key: 'age', label: 'Age (d)', num: true, render: r => r.status === 'Open' ? r.age : '-' },
+        { key: 'proposalSubmittedDate', label: 'Proposal submitted', render: r => r.proposalSubmittedDate ? fmtDate(r.proposalSubmittedDate) : '-' }, { key: 'revisedProposalDate', label: 'Revised proposal', render: r => r.revisedProposalDate ? fmtDate(r.revisedProposalDate) : '-' }, { key: 'droppedDate', label: 'Dropped date', render: r => r.droppedDate ? fmtDate(r.droppedDate) : '-' },
         { key: 'rag', label: 'RAG', render: r => signal(r.rag) }, { key: 'status', label: 'Status', render: r => statusChip(r.status) },
         { key: 'act', label: '', sortable: false, export: false, cls: 'act', render: r => h('span', null,
           h('button', { class: 'icon-btn', title: canEdit() ? 'Edit' : 'View', 'aria-label': (canEdit() ? 'Edit ' : 'View ') + r.id, onclick: () => openOpp(r.id) }, ico(canEdit() ? 'edit' : 'eye', canEdit() ? 'Edit' : 'View')),
@@ -92,6 +93,10 @@ export function oppEditor(id) {
         if (v.stage === 'Lost' && !v.lossReason) extra.lossReason = 'Required when stage is Lost';
         if (v.poDate && v.funnelDate && v.poDate < v.funnelDate) extra.poDate = 'Cannot be before funnel date';
         if (v.proposalDate && v.funnelDate && v.proposalDate < v.funnelDate) extra.proposalDate = 'Cannot be before funnel date';
+        if (v.proposalSubmittedDate && v.funnelDate && v.proposalSubmittedDate < v.funnelDate) extra.proposalSubmittedDate = 'Cannot be before funnel date';
+        if (v.revisedProposalDate && !v.proposalSubmittedDate) extra.revisedProposalDate = 'Enter the proposal submission date first';
+        else if (v.revisedProposalDate && v.proposalSubmittedDate && v.revisedProposalDate < v.proposalSubmittedDate) extra.revisedProposalDate = 'Cannot be before the proposal submission date';
+        if (v.droppedDate && v.funnelDate && v.droppedDate < v.funnelDate) extra.droppedDate = 'Cannot be before funnel date';
         if (!form.validate(extra)) { err.hidden = false; err.textContent = 'Please fix the highlighted fields.'; window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         err.hidden = true; save.disabled = true; save.textContent = 'Saving...';
         try {

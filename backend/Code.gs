@@ -31,9 +31,10 @@ var OPP_COLS = ['id', 'name', 'account', 'pam', 'circle', 'vertical', 'segment',
   'mrc', 'otc', 'probability', 'stage', 'funnelDate', 'proposalDate', 'poDate', 'complexity', 'bidType',
   'managed', 'internet', 'oem', 'lossReason', 'remarks', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt',
   'bandwidth',
-  'stageEnteredDate', 'origPoDate', 'poDateSlips'];   // newest columns go last so older sheets keep their column order
+  'stageEnteredDate', 'origPoDate', 'poDateSlips',
+  'proposalSubmittedDate', 'revisedProposalDate', 'droppedDate'];   // newest columns go last so older sheets keep their column order
 var OPP_NUM = ['sites', 'apCount', 'sw8', 'sw24', 'duration', 'mrc', 'otc', 'probability', 'bandwidth', 'poDateSlips'];
-var OPP_DATE = ['funnelDate', 'proposalDate', 'poDate', 'stageEnteredDate', 'origPoDate'];
+var OPP_DATE = ['funnelDate', 'proposalDate', 'poDate', 'stageEnteredDate', 'origPoDate', 'proposalSubmittedDate', 'revisedProposalDate', 'droppedDate'];
 var OPP_REQUIRED = ['name', 'account', 'pam', 'circle', 'vertical', 'stage', 'funnelDate', 'mrc', 'duration'];
 
 var WK_COLS = ['id', 'week', 'oppId', 'prevStage', 'curStage', 'progress', 'interaction', 'nextAction', 'owner',
@@ -662,6 +663,10 @@ function validateOpp_(r) {
   });
   if (r.probability !== '' && (typeof r.probability !== 'number' || r.probability < 0 || r.probability > 1)) throw fail_('Probability must be between 0% and 100%.');
   if (r.stage === 'Lost' && !r.lossReason) throw fail_('Loss reason is required when stage is Lost.');
+  if (r.proposalSubmittedDate && r.funnelDate && r.proposalSubmittedDate < r.funnelDate) throw fail_('Proposal submission date cannot be before the funnel date.');
+  if (r.revisedProposalDate && !r.proposalSubmittedDate) throw fail_('Enter the proposal submission date before a revised proposal date.');
+  if (r.revisedProposalDate && r.proposalSubmittedDate && r.revisedProposalDate < r.proposalSubmittedDate) throw fail_('Revised proposal date cannot be before the proposal submission date.');
+  if (r.droppedDate && r.funnelDate && r.droppedDate < r.funnelDate) throw fail_('Dropped date cannot be before the funnel date.');
 }
 
 function deleteOpp_(sess, id) {

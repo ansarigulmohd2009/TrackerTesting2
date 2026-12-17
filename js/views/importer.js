@@ -6,10 +6,10 @@ import * as api from '../api.js';
 
 const HEAD = { 'opportunity name': 'name', 'account name': 'account', 'pam': 'pam', 'circle': 'circle', 'vertical': 'vertical', 'customer segment': 'segment', 'existing customer (y/n)': 'existing', 'new logo (y/n)': 'newLogo',
   'opportunity source': 'source', 'competitor': 'competitor', 'managed wi-fi type': 'wifiType', 'opportunity description': 'description', 'number of sites': 'sites', 'ap count': 'apCount', '8 port switch count': 'sw8', '24 port switch count': 'sw24',
-  'contract duration (months)': 'duration', 'mrc': 'mrc', 'otc': 'otc', 'probability %': 'probability', 'current stage': 'stage', 'funnel generated date': 'funnelDate', 'expected proposal date': 'proposalDate', 'expected po date': 'poDate',
+  'contract duration (months)': 'duration', 'mrc': 'mrc', 'otc': 'otc', 'probability %': 'probability', 'current stage': 'stage', 'funnel generated date': 'funnelDate', 'expected proposal date': 'proposalDate', 'proposal submission date': 'proposalSubmittedDate', 'revised proposal submission date': 'revisedProposalDate', 'dropped date': 'droppedDate', 'expected po date': 'poDate',
   'solution complexity': 'complexity', 'bid type': 'bidType', 'managed service included': 'managed', 'internet included': 'internet', 'internet bandwidth (mbps)': 'bandwidth', 'bandwidth (mbps)': 'bandwidth', 'bandwidth': 'bandwidth', 'oem': 'oem', 'loss reason': 'lossReason', 'remarks': 'remarks' };
 const KEYS = Object.values(HEAD);
-const NUM = ['sites', 'apCount', 'sw8', 'sw24', 'duration', 'mrc', 'otc', 'probability', 'bandwidth'], DATE = ['funnelDate', 'proposalDate', 'poDate'];
+const NUM = ['sites', 'apCount', 'sw8', 'sw24', 'duration', 'mrc', 'otc', 'probability', 'bandwidth'], DATE = ['funnelDate', 'proposalDate', 'poDate', 'proposalSubmittedDate', 'revisedProposalDate', 'droppedDate'];
 
 export function parseCSV(text) {
   const rows = []; let row = [], cur = '', q = false;

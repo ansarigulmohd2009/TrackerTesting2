@@ -70,3 +70,6 @@ A separate module in the sidebar: **Priority accounts** and **Identified opps**.
 - Many identified opportunities per account. **Qualify and add to funnel** opens the normal opportunity form, prefilled from the account and the idea. Saving creates the opportunity (with its first Weekly progress row, as usual) and marks the idea Qualified and linked.
 - An account's funnel summary shows linked opportunities plus any opportunity with the same account name.
 - Deleting an account deletes its meetings and identified opportunities, not funnel opportunities. Viewers can read but not change anything.
+
+## Proposal and dropped dates (opportunity)
+Three optional date fields were added to each opportunity (Stage and timeline section, list, CSV export and import): **Proposal submission date**, **Revised proposal submission date** and **Dropped date**. "Expected proposal date" is unchanged. Upgrade: paste the new `Code.gs`, Deploy > New version, upload the front-end files. The three new columns are added to the end of the `Opportunities` tab automatically on next load; existing data is untouched.

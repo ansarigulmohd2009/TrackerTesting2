@@ -145,6 +145,8 @@ export async function handle(req) {
       const rec = clean(req.record);
       for (const k of need_) if (rec[k] === '' || rec[k] == null) return fail('Missing required field: ' + k);
       if (rec.stage === 'Lost' && !rec.lossReason) return fail('Loss reason is required when stage is Lost.');
+      if (rec.revisedProposalDate && !rec.proposalSubmittedDate) return fail('Enter the proposal submission date before a revised proposal date.');
+      if (rec.revisedProposalDate && rec.revisedProposalDate < rec.proposalSubmittedDate) return fail('Revised proposal date cannot be before the proposal submission date.');
       const i = rec.id ? db.opps.findIndex(o => o.id === rec.id) : -1;
       if (rec.id && i < 0) return fail('Opportunity ' + rec.id + ' no longer exists.');
       if (i < 0) { Object.assign(rec, { id: nextId(db.opps, 'WF-', 4), createdBy: me.username, createdAt: now }); track(rec, null); db.opps.push({ ...rec, updatedBy: me.username, updatedAt: now }); log('create', 'Opportunity', rec.id, rec.account); }

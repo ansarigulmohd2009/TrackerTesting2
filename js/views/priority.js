@@ -274,6 +274,10 @@ function qualifyPage(accId, ideaId) {
       if (v.stage === 'Lost' && !v.lossReason) extra.lossReason = 'Required when stage is Lost';
       if (v.poDate && v.funnelDate && v.poDate < v.funnelDate) extra.poDate = 'Cannot be before funnel date';
       if (v.proposalDate && v.funnelDate && v.proposalDate < v.funnelDate) extra.proposalDate = 'Cannot be before funnel date';
+      if (v.proposalSubmittedDate && v.funnelDate && v.proposalSubmittedDate < v.funnelDate) extra.proposalSubmittedDate = 'Cannot be before funnel date';
+      if (v.revisedProposalDate && !v.proposalSubmittedDate) extra.revisedProposalDate = 'Enter the proposal submission date first';
+      else if (v.revisedProposalDate && v.proposalSubmittedDate && v.revisedProposalDate < v.proposalSubmittedDate) extra.revisedProposalDate = 'Cannot be before the proposal submission date';
+      if (v.droppedDate && v.funnelDate && v.droppedDate < v.funnelDate) extra.droppedDate = 'Cannot be before funnel date';
       if (!form.validate(extra)) { showErr(err, 'Please fix the highlighted fields.'); throw new Error('invalid'); }
       let res;
       try { res = await api.call('saveOpp', { record: { ...v } }); } catch (e) { showErr(err, e.message); throw e; }
